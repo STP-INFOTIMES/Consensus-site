@@ -7,7 +7,8 @@
   const secs = (() => { try { const s = JSON.parse(localStorage.getItem('shiguang-consensus')); if (s?.draft === window.PLAN.version && s.secs.every(x => x.deck)) return s.secs; } catch { } return window.DRAFT(); })();
   $('#frame-map').innerHTML = window.MAP.groups(secs).map(({ name, color, list }) => `<div class="fband" style="--c:${color}"><h3>${name}</h3><ol>${list.map(({ s, n }) => `<li><b>${n}</b><strong>${esc(s.title)}</strong>${s.ok ? '<small>已確認</small>' : ''}<p>${esc(s.pts[0]?.t)}</p></li>`).join('')}</ol></div>`).join('');
   const gaps = secs.flatMap(s => window.DECK.open(s)).length;
-  $('#deckcount').textContent = gaps ? `提案簡報有 ${gaps} 處要一起核對，已標在各節。` : '目前內容和提案簡報一致。';
+  const fix = ['deck', 'demo'].map(k => window.DECK.by(secs, k).length);
+  $('#deckcount').textContent = [gaps && `和簡報比對，${gaps} 處還沒選怎麼處理`, fix[0] && `簡報 ${fix[0]} 處需更改`, fix[1] && `Demo ${fix[1]} 處需更改`].filter(Boolean).join('；') || '簡報和 Demo 都不用更改。';
 
   /* 分工草案：lead 主責、help 協助 */
   const draft = () => ({

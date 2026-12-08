@@ -1,6 +1,6 @@
 'use strict';
 // 會前草案。框架依 Google 文件《遊戲設計共識版》v3，細節取自原始 Demo 與 v2，票數取自問卷（只計明寫）。會議中的修改存在瀏覽器，不會改這個檔案。
-// deck：和提案簡報（Canva，2026-12-08 讀取）的比對。頁碼是簡報右下角的數字；s 為 same 一致、diff 不符合、none 簡報沒寫；b 為對應的那一點；選項的 dk 是通過後的比對結果
+// deck：和提案簡報（Canva，2026-12-08 讀取）的比對。頁碼是簡報右下角的數字；s 為 same 一致、diff 不一致、none 簡報沒寫，後兩種要在會議上選擇怎麼處理；b 為對應的那一點；選項的 dk 是通過後的比對結果
 // 投票選項的 to：通過後寫進玩法的文字；bind：要取代的那一點；move：把這一節移到另一節之前；no：通過代表不加入
 window.PLAN = (() => {
   const D = Object.fromEntries(window.KB.decisions.map(d => [d.id, d]));
@@ -132,7 +132,10 @@ window.DRAFT = () => window.PLAN.secs.map(s => {
 // 簡報比對：對應的內容改過，就要重新核對
 window.DECK = {
   sig: (s, d) => d.b ? s.pts.find(p => p.id === d.b)?.t || '' : s.pts.map(p => p.t).join('\n'),
-  st: (s, d) => window.DECK.sig(s, d) === d.sig ? d.s : 'check',
-  name: { same: '一致', diff: '簡報不符', none: '簡報沒寫', check: '內容已改，要核對' },
-  open: s => (s.deck || []).filter(d => window.DECK.st(s, d) !== 'same'),
+  st: (s, d) => d.own || window.DECK.sig(s, d) === d.sig ? d.s : 'check',
+  // 會議上選的處理方式；diff、none、check 是還沒選
+  pick: { same: '一致', deck: '簡報需更改', demo: 'Demo 需更改', keep: '投票不做後續更改' },
+  name: { same: '一致', deck: '簡報需更改', demo: 'Demo 需更改', keep: '不做後續更改', diff: '不一致', none: '簡報沒寫', check: '內容已改' },
+  open: s => (s.deck || []).filter(d => !window.DECK.pick[window.DECK.st(s, d)]),
+  by: (secs, k) => secs.flatMap(s => (s.deck || []).filter(d => window.DECK.st(s, d) === k).map(d => [s, d])),
 };

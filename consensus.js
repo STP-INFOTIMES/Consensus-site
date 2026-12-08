@@ -34,7 +34,7 @@ function revert(s, v) {
   const a = v.applied; if (!a) return;
   if (!a.text) ; else if (a.added) s.pts = s.pts.filter(p => p.id !== a.added || p.t !== a.text);
   else { const p = s.pts.find(x => x.id === v.bind); if (p && p.t === a.text) p.t = a.before; }
-  if (a.deck) s.deck = a.deck;
+  if (a.deck) for (const i in a.deck) if (s.deck[i] && !s.deck[i].own) { s.deck[i].s = a.deck[i].s; s.deck[i].sig = a.deck[i].sig; }
   if (a.order && S.secs.map(x => x.id).join() === a.order) S.secs = [...a.old.map(sec).filter(Boolean)];
   delete v.applied;
 }
@@ -43,7 +43,7 @@ function closeVote(s, v) {
   const pass = v.opts.map((_, i) => i).filter(i => of(v, i).length >= need());
   v.closed = { pass, need: need(), base: base() }; v.open = false; s.ok = false;
   const win = pass.map(i => v.opts[i]).filter(o => !o.no && o.to), text = win.map(o => o.to).join('');
-  const keep = copy(s.deck), dks = pass.map(i => v.opts[i].dk).filter(Boolean);
+  const dks = pass.map(i => v.opts[i].dk).filter(Boolean), keep = Object.fromEntries(dks.flatMap(Object.keys).filter(i => s.deck[i]).map(i => [i, { s: s.deck[i].s, sig: s.deck[i].sig }]));
   const mark = () => { for (const x of dks) for (const i in x) if (s.deck[i]) { s.deck[i].s = x[i]; s.deck[i].sig = DK.sig(s, s.deck[i]); } if (dks.length) (v.applied ||= {}).deck = keep; };
   if (!win.length) return mark();
   const p = v.bind && s.pts.find(x => x.id === v.bind);
@@ -62,7 +62,10 @@ const edit = (attrs, text, label) => `<div class="ed" contenteditable="${PE}" ro
 const BASE = draft(), was = (s, k, p) => { const o = BASE.find(x => x.id === s.id); if (!o) return null; const q = o[k].find(x => x.id === p.id); return !q ? '' : q.t === p.t ? null : q.t; };
 const moved = s => { const o = BASE.find(x => x.id === s.id); return !o || o.title !== s.title || Object.keys(KINDS).some(k => o[k].length !== s[k].length || s[k].some(p => was(s, k, p) !== null)); };
 const chg = w => w === null ? '' : `<small class="chg"><b>${w ? '已更改' : '新增'}</b>${w ? `原本：${esc(w)}` : ''}</small>`;
-const deckBox = s => !s.deck.length ? '' : `<div class="deck"><h2>和提案簡報比對</h2>${s.deck.map((d, i) => { const st = DK.st(s, d); return `<div class="dk d-${st}"><b>${DK.name[st]}</b><p><span>${esc(d.p)}：${esc(d.says)}</span>${d.note && st !== 'same' || d.note && d.s === 'same' ? `<small>${esc(d.note)}</small>` : ''}</p><select data-dk="${i}" aria-label="更改比對結果"><option value="">更改</option>${['same', 'diff', 'none'].map(x => `<option value="${x}">${DK.name[x]}</option>`).join('')}</select></div>`; }).join('')}</div>`;
+const deckBox = s => `<div class="deck"><h2>和提案簡報比對</h2>${s.deck.map((d, i) => {
+  const st = DK.st(s, d), todo = st === 'deck' || st === 'demo';
+  return `<div class="dk d-${st}"><b>${DK.name[st]}</b><p><span>${esc(d.p)}${d.says ? `：${esc(d.says)}` : ''}</span>${d.note ? `<small>${esc(d.note)}</small>` : ''}</p><div class="dkopt" role="group" aria-label="怎麼處理">${Object.entries(DK.pick).map(([k, t]) => `<button type="button" data-do="dk" data-i="${i}" data-s="${k}" data-k="dk${i}${k}" aria-pressed="${st === k}">${t}</button>`).join('')}${d.own ? `<button type="button" class="link" data-do="dkDel" data-i="${i}">刪除</button>` : ''}</div>${todo ? `<input class="dktodo" data-todo="${i}" value="${esc(d.todo)}" maxlength="200" autocomplete="off" aria-label="要改什麼" placeholder="${st === 'deck' ? '簡報' : 'Demo'}要改什麼（選填）">` : ''}</div>`;
+}).join('')}<button type="button" class="link" data-do="dkNew">＋ 加一項簡報或 Demo 要改的地方</button></div>`;
 const srcBtn = (key, [h, t]) => `<button type="button" data-do="ref" data-key="${key}" data-h="${h}" aria-pressed="false">${t}</button>`;
 const srcs = (s, id, changed) => { const a = window.SRC[s.id]?.[id]; return a ? `<small class="srcs">${changed ? '原本的依據' : '依據'}${a.map((x, i) => typeof x === 'string' ? `<i>${x}</i>` : srcBtn(`${s.id}.${id}.${i}`, x)).join('')}</small>` : ''; };
 const list = (s, k) => `<ul class="pts">${s[k].map(p => `<li>${edit(`data-l="${k}" data-p="${p.id}"`, p.t, KINDS[k])}<button type="button" class="x" data-do="del" data-l="${k}" data-p="${p.id}" aria-label="刪除這一點" title="刪除">×</button>${chg(was(s, k, p))}${srcs(s, p.id, was(s, k, p) !== null)}</li>`).join('')}</ul><button type="button" class="link" data-do="add" data-l="${k}">＋ 加一點</button>`;
@@ -82,9 +85,9 @@ function secView(s) {
   <footer class="dock"><p id="stat">${stat(s)}</p><div><button type="button" data-do="prev" ${i ? '' : 'disabled'}>上一節</button>${s.ok ? `<button type="button" data-do="unok">取消確認</button><button type="button" class="go" data-do="next">${last ? '看完整版' : '下一節'}</button>` : `<button type="button" data-do="next">${last ? '看完整版' : '先跳過'}</button><button type="button" class="go" data-do="ok" ${s.votes.some(v => v.open) ? 'disabled' : ''}>大家同意，${last ? '看完整版' : '下一節'}</button>`}</div></footer>`;
 }
 const stat = s => s.ok ? '<b class="okmark">已確認</b>' : s.votes.some(v => v.open) ? '投票進行中' : '點文字就能直接修改';
-const marks = s => `${DK.open(s).length ? '<small class="m-dk" title="簡報要核對">≠</small>' : ''}${moved(s) ? '<small class="m-chg" title="會議中有更改">改</small>' : ''}${s.ok ? '<small class="m-ok" title="已確認">✓</small>' : ''}`;
+const marks = s => `${DK.open(s).length ? '<small class="m-dk" title="還沒選怎麼處理">≠</small>' : ''}${DK.by([s], 'deck').length ? '<small class="m-deck" title="簡報需更改">簡</small>' : ''}${DK.by([s], 'demo').length ? '<small class="m-demo" title="Demo 需更改">D</small>' : ''}${moved(s) ? '<small class="m-chg" title="會議中有更改">改</small>' : ''}${s.ok ? '<small class="m-ok" title="已確認">✓</small>' : ''}`;
 function rail() {
-  $('#rail').innerHTML = `<ol>${S.secs.map((s, i) => `<li><button type="button" data-go="${s.id}" ${S.view === s.id ? 'aria-current="true"' : ''}><i>${i + 1}</i><span>${esc(s.title)}</span>${marks(s)}</button></li>`).join('')}</ol><p class="key"><small class="m-ok">✓</small>已確認<small class="m-chg">改</small>有更改<small class="m-dk">≠</small>簡報要核對</p><button type="button" class="add" data-do="newSec">＋ 新增一節</button>`;
+  $('#rail').innerHTML = `<ol>${S.secs.map((s, i) => `<li><button type="button" data-go="${s.id}" ${S.view === s.id ? 'aria-current="true"' : ''}><i>${i + 1}</i><span>${esc(s.title)}</span>${marks(s)}</button></li>`).join('')}</ol><p class="key"><em><small class="m-ok">✓</small>已確認</em><em><small class="m-chg">改</small>有更改</em><em><small class="m-dk">≠</small>比對待選擇</em><em><small class="m-deck">簡</small>簡報需更改</em><em><small class="m-demo">D</small>Demo 需更改</em></p><button type="button" class="add" data-do="newSec">＋ 新增一節</button>`;
   $('#tally').textContent = `已確認 ${S.secs.length - left()}／${S.secs.length}`;
   $('#undo').disabled = !undo.length; side();
   document.querySelectorAll('.bar [data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === S.view));
@@ -106,7 +109,16 @@ function changes() {
   if (was.join() !== now.join()) out.push(['整體順序', S.secs.map(s => s.title).join(' → '), a.map(s => s.title).join(' → ')]);
   return out;
 }
-const fixes = () => S.secs.flatMap(s => DK.open(s).map(d => [s, d, DK.st(s, d)]));
+// 簡報和 Demo 的修改清單：[標題, 欄名, 每列內容]
+function fixes() {
+  const follow = (s, d) => `依共識調整：${DK.sig(s, d).split('\n').join('')}`, at = d => d.says ? `${d.p}：${d.says}` : d.p, open = S.secs.flatMap(s => DK.open(s).map(d => [s, d]));
+  return [
+    ['簡報需更改', ['簡報頁碼', '簡報目前寫', '要改什麼'], DK.by(S.secs, 'deck').map(([s, d]) => [d.p, d.says || s.title, d.todo || d.note || follow(s, d)])],
+    ['Demo 需更改', ['遊戲環節', '比對的內容', '要改什麼'], DK.by(S.secs, 'demo').map(([s, d]) => [s.title, at(d), d.todo || !d.b && d.note || follow(s, d)])],
+    ['投票不做後續更改', ['遊戲環節', '維持原樣的內容'], DK.by(S.secs, 'keep').map(([s, d]) => [s.title, at(d)])],
+    ['還沒選怎麼處理', ['遊戲環節', '比對的內容', '說明'], open.map(([s, d]) => [s.title, at(d), `${DK.name[DK.st(s, d)]}。${d.note}`])],
+  ].filter((x, i) => i < 2 || x[2].length);
+}
 const voted = s => s.votes.filter(v => v.closed);
 const outcome = v => v.closed.pass.length ? v.closed.pass.map(i => v.opts[i].t).join('、') + '，過半' : '未過半，維持原內容';
 const status = () => left() ? `草案，還有 ${left()} 節沒有確認` : '會議已確認，待每位組員最後確認';
@@ -115,14 +127,14 @@ function docHTML() {
   return `<article class="doc"><header><p>${esc(S.date)}　出席：${here().join('、') || '無'}${S.absent.length ? `　缺席：${S.absent.join('、')}` : ''}</p><h1>時光新聞局遊戲設計共識</h1><p class="state">${status()}</p><p>理由中的「5/8」表示 8 位組員中有 5 位在會前問卷提到。</p></header>
   <h2>玩法總覽</h2><div class="dflow">${window.MAP.groups(S.secs).map(x => `<div style="--c:${x.color}"><h3>${x.name}</h3><p>${x.list.map(({ s, n }) => `<span>${n} ${esc(s.title)}</span>`).join('')}</p></div>`).join('')}</div>
   ${S.secs.map((s, i) => `<section><h2>${i + 1}. ${esc(s.title)}${s.ok ? '' : '<small>未確認</small>'}</h2><div class="two"><div><h3>玩法</h3>${ul(s.pts)}</div><div><h3>為什麼這樣設計</h3>${ul(s.why)}</div></div>${voted(s).map(v => `<p class="vt"><strong>表決：${esc(v.q)}</strong> ${esc(outcome(v))}（${v.opts.map((o, j) => `${esc(o.t)} ${of(v, j).length} 票`).join('、')}；${v.closed.base} 人中需 ${v.closed.need} 票）</p>`).join('')}</section>`).join('')}
-  ${fixes().length ? `<section class="long"><h2>提案簡報要核對的地方</h2><table><thead><tr><th>簡報頁碼</th><th>簡報目前寫</th><th>狀況與建議</th></tr></thead><tbody>${fixes().map(([s, d, st]) => `<tr><td>${esc(d.p)}</td><td>${esc(d.says)}</td><td><strong>${DK.name[st]}</strong>（${esc(s.title)}）${d.note ? `<br>${esc(d.note)}` : ''}</td></tr>`).join('')}</tbody></table></section>` : ''}
+  <section class="long fixes"><h2>簡報和 Demo 要更改的地方</h2>${fixes().map(([t, h, rows]) => `<h3>${t}（${rows.length}）</h3>${rows.length ? `<table><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(x => `<tr>${x.map(y => `<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>目前沒有。</p>'}`).join('')}</section>
   ${todo.length ? `<section><h2>還要確認的事</h2><table><thead><tr><th>項目</th><th>待確認</th></tr></thead><tbody>${todo.map(s => `<tr><td>${esc(s.title)}</td><td>${s.todo.map(p => esc(p.t)).join('<br>')}</td></tr>`).join('')}</tbody></table></section>` : ''}
   ${ch.length ? `<section class="long"><h2>會議中的更改</h2><table><thead><tr><th>項目</th><th>更改後</th><th>原本的草案</th></tr></thead><tbody>${ch.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>` : ''}
   <section><h2>組員確認</h2><table class="sign"><thead><tr><th>姓名</th><th>同意</th><th>想修改的地方</th></tr></thead><tbody>${ALL.map(m => `<tr><td>${m}</td><td></td><td></td></tr>`).join('')}</tbody></table></section></article>`;
 }
 function docMD() {
   const c = s => String(s).replace(/\|/g, '／').replace(/\s*\n\s*/g, '；'), ul = a => a.map(p => `- ${c(p.t)}`).join('\n') || '- 無', ch = changes(), todo = S.secs.filter(s => s.todo.length);
-  return `---\nproject: 時光新聞局\nstatus: ${left() ? 'pending' : 'decided'}\nsource: ["${S.date} 會議"]\nlast_updated: ${today()}\nowner: ""\ntags:\n  - 時光新聞局\n  - 會議決議\n---\n\n# 時光新聞局遊戲設計共識\n\n- 會議日期：${S.date}\n- 出席：${here().join('、') || '無'}\n- 缺席：${S.absent.join('、') || '無'}\n- 狀態：${status()}\n- 理由中的「5/8」表示 8 位組員中有 5 位在會前問卷提到。\n\n## 玩法總覽\n\n${S.secs.map((s, i) => `${i + 1}. ${c(s.title)}${s.ok ? '' : '（未確認）'}`).join('\n')}\n\n\`\`\`mermaid\n${window.MAP.mermaid(S.secs)}\n\`\`\`\n\n${S.secs.map((s, i) => `## ${i + 1}. ${c(s.title)}${s.ok ? '' : '（未確認）'}\n\n### 玩法\n\n${ul(s.pts)}\n\n### 為什麼這樣設計\n\n${ul(s.why)}\n${voted(s).map(v => `\n### 表決：${c(v.q)}\n\n結果：**${c(outcome(v))}**（${v.closed.base} 人中需 ${v.closed.need} 票）\n\n| 選項 | 票數 | 投票的人 |\n|---|---|---|\n${v.opts.map((o, j) => `| ${c(o.t)} | ${of(v, j).length} | ${of(v, j).join('、') || '無'} |`).join('\n')}\n`).join('')}`).join('\n')}\n${fixes().length ? `## 提案簡報要核對的地方\n\n| 簡報頁碼 | 簡報目前寫 | 狀況 | 建議 |\n|---|---|---|---|\n${fixes().map(([s, d, st]) => `| ${c(d.p)} | ${c(d.says)} | ${DK.name[st]}（${c(s.title)}） | ${c(d.note)} |`).join('\n')}\n\n` : ''}${todo.length ? `## 還要確認的事\n\n| 項目 | 待確認 |\n|---|---|\n${todo.map(s => `| ${c(s.title)} | ${s.todo.map(p => c(p.t)).join('；')} |`).join('\n')}\n\n` : ''}${ch.length ? `## 會議中的更改\n\n| 項目 | 更改後 | 原本的草案 |\n|---|---|---|\n${ch.map(r => `| ${r.map(c).join(' | ')} |`).join('\n')}\n\n` : ''}## 組員確認\n\n| 姓名 | 同意 | 想修改的地方 |\n|---|---|---|\n${ALL.map(m => `| ${m} |  |  |`).join('\n')}\n`;
+  return `---\nproject: 時光新聞局\nstatus: ${left() ? 'pending' : 'decided'}\nsource: ["${S.date} 會議"]\nlast_updated: ${today()}\nowner: ""\ntags:\n  - 時光新聞局\n  - 會議決議\n---\n\n# 時光新聞局遊戲設計共識\n\n- 會議日期：${S.date}\n- 出席：${here().join('、') || '無'}\n- 缺席：${S.absent.join('、') || '無'}\n- 狀態：${status()}\n- 理由中的「5/8」表示 8 位組員中有 5 位在會前問卷提到。\n\n## 玩法總覽\n\n${S.secs.map((s, i) => `${i + 1}. ${c(s.title)}${s.ok ? '' : '（未確認）'}`).join('\n')}\n\n\`\`\`mermaid\n${window.MAP.mermaid(S.secs)}\n\`\`\`\n\n${S.secs.map((s, i) => `## ${i + 1}. ${c(s.title)}${s.ok ? '' : '（未確認）'}\n\n### 玩法\n\n${ul(s.pts)}\n\n### 為什麼這樣設計\n\n${ul(s.why)}\n${voted(s).map(v => `\n### 表決：${c(v.q)}\n\n結果：**${c(outcome(v))}**（${v.closed.base} 人中需 ${v.closed.need} 票）\n\n| 選項 | 票數 | 投票的人 |\n|---|---|---|\n${v.opts.map((o, j) => `| ${c(o.t)} | ${of(v, j).length} | ${of(v, j).join('、') || '無'} |`).join('\n')}\n`).join('')}`).join('\n')}\n## 簡報和 Demo 要更改的地方\n\n${fixes().map(([t, h, rows]) => `### ${t}（${rows.length}）\n\n${rows.length ? `| ${h.join(' | ')} |\n|${h.map(() => '---|').join('')}\n${rows.map(x => `| ${x.map(c).join(' | ')} |`).join('\n')}` : '目前沒有。'}\n\n`).join('')}${todo.length ? `## 還要確認的事\n\n| 項目 | 待確認 |\n|---|---|\n${todo.map(s => `| ${c(s.title)} | ${s.todo.map(p => c(p.t)).join('；')} |`).join('\n')}\n\n` : ''}${ch.length ? `## 會議中的更改\n\n| 項目 | 更改後 | 原本的草案 |\n|---|---|---|\n${ch.map(r => `| ${r.map(c).join(' | ')} |`).join('\n')}\n\n` : ''}## 組員確認\n\n| 姓名 | 同意 | 想修改的地方 |\n|---|---|---|\n${ALL.map(m => `| ${m} |  |  |`).join('\n')}\n`;
 }
 const finalView = () => `<section class="final"><div class="ftools"><div><h1>完整版</h1><p>${left() ? `還有 ${left()} 節沒有確認，現在輸出會標示為草案。` : '每一節都確認了，可以輸出給大家做最後確認。'}</p></div><div class="acts"><button type="button" class="go" data-do="pdf">存成 PDF</button><button type="button" class="go" data-do="md">下載 MD</button><a class="btn" href="index.html#work">回主頁談分工</a></div></div>${docHTML()}
   <div class="acts low"><button type="button" data-do="json">下載備份</button><button type="button" data-do="load">還原備份</button>${localStorage.getItem(KEY + '-old') ? '<button type="button" data-do="oldDraft">下載舊草案內容</button>' : ''}${localStorage.getItem(OLD) ? '<button type="button" data-do="old">下載舊版投票紀錄</button>' : ''}<button type="button" data-do="reset">回到會前草案</button></div></section>`;
@@ -199,6 +211,9 @@ const V = (s, d) => s.votes.find(v => v.id === d.v);
 // 移過不同階段的邊界時，先換階段，再換順序
 const shift = (s, n) => commit(() => { const i = S.secs.indexOf(s), near = S.secs[i + n]; if (near.g !== s.g) { s.g = near.g; return; } S.secs.splice(i, 1); S.secs.splice(i + n, 0, s); });
 const DO = {
+  dk: (s, d) => { commit(() => { const x = s.deck[d.i]; x.s = d.s; x.sig = DK.sig(s, x); }); },
+  dkDel: (s, d) => commit(() => { s.deck.splice(d.i, 1); }),
+  dkNew: () => ask('加一項要改的地方', '<label>要改什麼<input name="t" required maxlength="200" autocomplete="off"></label><fieldset><legend>哪邊要改</legend><label><input type="radio" name="w" value="deck" checked> 簡報需更改</label><label><input type="radio" name="w" value="demo"> Demo 需更改</label></fieldset>', '加入', d => { if (!d.t) return; const s = cur(); commit(() => { const x = { p: '會議新增', says: '', note: '', b: '', own: true, s: d.w, todo: d.t }; x.sig = DK.sig(s, x); s.deck.push(x); }); }),
   ref: (s, d) => { sideAt = s.id; refKey = d.key; openRef(d.h); if (!sideOn) DO.side(); else lit(); }, side: () => { sideOn = !sideOn; try { localStorage.setItem('shiguang-side', sideOn ? 'on' : 'off'); } catch {} side(); },
   add: (s, d) => { commit(() => { s[d.l].push({ id: nid('p'), t: '' }); s.ok = false; }); document.querySelector(`.ed[data-l="${d.l}"][data-p="${s[d.l].at(-1).id}"]`)?.focus(); },
   del: (s, d) => commit(() => { s[d.l] = s[d.l].filter(p => p.id !== d.p); s.ok = false; }),
@@ -231,7 +246,9 @@ const DO = {
   load: () => $('#file').click(), cancel: () => dlg.close(),
   reset: () => ask('回到會前草案？', '<p>會議中的修改、確認和投票都會清除。需要保留的話，請先下載備份。</p>', '回到草案', () => { remember(); S = blank(); draw(true); }),
 };
-document.addEventListener('change', e => { const i = e.target.dataset?.dk, x = e.target.value; if (i === undefined || !x) return; const s = cur(); commit(() => { s.deck[i].s = x; s.deck[i].sig = DK.sig(s, s.deck[i]); }); });
+// 要改什麼：邊打邊存，不重畫畫面
+document.addEventListener('focusin', e => { if (e.target.dataset?.todo) remember(); });
+document.addEventListener('input', e => { const i = e.target.dataset?.todo; if (!i) return; cur().deck[i].todo = e.target.value.trim(); S.touched = true; save(); $('#undo').disabled = false; });
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.go) go(b.dataset.go); else if (b.dataset.do) DO[b.dataset.do](cur(), b.dataset); });
 $('#file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
