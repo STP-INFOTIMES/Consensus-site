@@ -73,3 +73,4 @@
 #rail li small{padding:0 3px;min-width:20px}.fixes h3{margin-top:14px;color:var(--ink)!important;font-size:1rem!important}.fixes table{table-layout:fixed}.fixes td,.fixes th{overflow-wrap:anywhere}.fixes td:first-child{white-space:normal!important}.fixes th:first-child{width:21%}.fixes th:nth-child(2):not(:last-child){width:33%}
 @media(max-width:860px){.meet .dk,.meet.split .dk{grid-template-columns:minmax(0,1fr)}.dkopt,.dktodo{grid-column:1}.dk>b{justify-self:start}.meet .dk p{grid-row:auto}}
 @media print{.fixes h3{break-after:avoid}.fixes tr{break-inside:avoid}}
+#rail .key em{font-style:normal;white-space:nowrap;margin-right:6px}#rail .key em small{margin:0 5px 0 0}
