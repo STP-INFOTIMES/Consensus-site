@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確認遊戲細節｜時光新聞局</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="assets/shibao.webp">
+<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="consensus.css?v=5">
+</head>
+<body class="meet">
+<header class="bar"><a class="brand" href="index.html">時光新聞局</a><span class="mode">確認遊戲細節</span><span id="tally" role="status"></span><button type="button" id="undo" data-do="undo">復原</button><button type="button" data-do="people">出席</button><a class="reflink" href="index.html">回主頁</a><button type="button" id="sideBtn" data-do="side">收起參考</button><button type="button" data-go="map">流程圖</button><button type="button" data-go="final">完整版</button></header>
+<p id="warn" role="alert" hidden></p>
+<div class="mwrap"><nav id="rail" aria-label="玩法"></nav><main id="stage" tabindex="-1"></main><aside id="side" aria-label="參考資料" hidden><p id="rel"></p><iframe id="ref" title="參考資料 A～E"></iframe></aside></div>
+<dialog id="dlg" aria-labelledby="dlgT"><form id="form" method="dialog"></form></dialog>
+<input type="file" id="file" accept=".json" hidden>
+<noscript><p>這個網站需要開啟 JavaScript。</p></noscript>
+<script src="data.js?v=4"></script>
+<script src="plan.js?v=4"></script>
+<script src="map.js?v=4"></script>
+<script src="sources.js?v=4"></script>
+<script src="consensus.js?v=4"></script>
+</body>
+</html>

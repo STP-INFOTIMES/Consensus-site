@@ -1,0 +1,30 @@
+/* 主頁新增的區塊：框架、分工、提醒 */
+#frame{padding-top:20px}
+.agenda{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-block:1px solid var(--ink)}.agenda li+li{border-left:1px solid var(--line)}
+.agenda a{display:flex;gap:12px;align-items:center;padding:12px 18px;color:var(--ink);text-decoration:none;font-weight:700;font-size:1.08rem;line-height:1.4}.agenda a:hover{background:#EBE2D0}.agenda b{font:900 1.8rem/1 var(--serif);color:var(--orange)}
+.urgent{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;background:#8A2F1D;color:#fff;padding:10px 18px;margin:16px 0 20px;font-size:1.02rem}.urgent strong{font-size:1.15rem}.urgent span{flex:1 1 320px}.urgent a{color:#8A2F1D;background:#fff;border-radius:4px;padding:4px 16px;font-weight:700;text-decoration:none}.urgent a:hover{background:#F2EBDD}
+.fband{border-left:8px solid var(--c);padding-left:18px;margin-bottom:16px}.fband ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fband li{background:var(--sheet);border:1px solid var(--line);padding:8px 14px 10px}.fband b{font:900 1.15rem var(--serif);color:var(--rust);margin-right:8px}.fband small{font-size:.75rem;background:var(--ink);color:#fff;border-radius:3px;padding:1px 6px;margin-left:8px;white-space:nowrap}.fband p{font-size:.9rem;line-height:1.55;color:var(--mute)}
+.cta{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:20px}.bigbtn{display:inline-block;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;border-radius:4px;padding:10px 26px}.bigbtn:hover{background:#35526A}#deckcount{color:#8A2F1D;font-weight:700}
+.job{display:grid;grid-template-columns:190px minmax(0,1.5fr) minmax(0,1fr) 28px;gap:18px;align-items:center;border-top:1px solid var(--line);padding:9px 8px}.job>div:first-child .we{font-weight:700;font-size:1.05rem}.job small{color:#8A2F1D;font-weight:700;font-size:.85rem}.nolead{background:#FBE7DD}
+.who{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.who button{background:#fff;border:1px solid #B5AB97;border-radius:4px;padding:3px 0;min-height:48px;font-size:.95rem;line-height:1.35}.who button:hover{border-color:var(--ink)}.who i{display:block;font-style:normal;font-size:.75rem;font-weight:700}.who .lead{background:var(--ink);border-color:var(--ink);color:#fff}.who .help{background:#DFE9E5;border-color:var(--green);color:#2F4F47}
+.we{padding:3px 6px;margin-left:-6px;border-radius:4px;min-height:1.7em;line-height:1.6;cursor:text;overflow-wrap:anywhere}.we:hover{background:#FFFDF8;box-shadow:inset 0 0 0 1px var(--line)}.we:focus{background:#fff;outline:2px solid var(--orange)}.we:empty::before{content:"輸入內容";color:#7D7A72}
+.wx{background:none;border:0;color:var(--mute);font-size:1.15rem;padding:4px}.wx:hover{color:#8A2F1D}.wadd{background:none;border:0;color:var(--rust);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+#phases td:first-child{white-space:nowrap;font-weight:700}
+#notes{display:grid;grid-template-columns:1fr 1fr;gap:8px 36px;align-items:start}.formbox{background:var(--sheet);border:2px solid #8A2F1D;padding:18px 22px;grid-row:span 2}.formbox p{margin-bottom:10px}.formbox .who{grid-template-columns:repeat(4,1fr)}
+.todo{list-style:none;padding:0}.todo li{display:grid;grid-template-columns:24px 1fr 28px;gap:10px;align-items:start;border-bottom:1px solid var(--line);padding:8px 0}.todo input{width:20px;height:20px;margin-top:6px;accent-color:var(--ink)}.todo .done .we{text-decoration:line-through;color:var(--mute)}
+.tools3{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:24px}.tools3 button{background:#fff;border:1px solid var(--ink);border-radius:4px;padding:7px 18px}.tools3 button:hover{background:#EBE2D0}#workmsg button{padding:2px 10px;margin-left:6px}
+@media(max-width:1250px){.bar{gap:12px;padding-inline:20px}.bar nav a{padding-inline:8px}}
+@media(max-width:1000px){.job{grid-template-columns:1fr 28px}.job>*{grid-column:1}.job .wx{grid-column:2;grid-row:1}.fband ol{grid-template-columns:1fr 1fr}#notes{grid-template-columns:1fr}}
+@media(max-width:700px){.agenda{grid-template-columns:1fr 1fr}.fband ol{grid-template-columns:1fr}.who{grid-template-columns:repeat(4,1fr)}#phases td:first-child{white-space:normal}}
+@media print{.urgent a,.cta,.wadd,.wx,.tools3{display:none!important}}
+/* 主頁與參考資料共用 index.html：home 看框架、分工、提醒；ref 看 A～F；emb 放在確認頁右側，一次一章 */
+.home :is(#why,#voice,#world,#gameplay,#cases,#decisions,#team,#find,.legend),.ref :is(.front,#frame,#work,#notice),.emb :is(.skip,.brand,.meetlink,#print,#progress,#up,footer,.noemb),.emb .sec:not(.on){display:none!important}
+.refall{color:var(--ink);text-underline-offset:3px}
+.emb body{background:var(--sheet)}.emb main{padding:0 20px 40px}.emb .sec{padding-top:18px}.emb .sec-h{border-top:0;padding-top:0;margin-bottom:14px}.emb .sec-h .no{font-size:2rem;min-width:24px}.emb h2{font-size:1.35rem}
+.emb .bar{height:auto;padding:4px 8px;background:#E8DFCC;border-bottom:1px solid var(--line)}.emb .bar nav{flex-wrap:wrap;flex-basis:100%}.emb .bar nav a{color:var(--ink);padding:4px 7px;font-size:.85rem;border-radius:4px;border:0}.emb .bar nav a:hover{background:#DFD4BD;color:var(--ink)}.emb .bar nav a[aria-current]{background:var(--ink);color:#fff}
+html.emb{scroll-padding-top:88px}.emb .hit{background:#F8F0DA;box-shadow:0 0 0 6px #F8F0DA}.emb .room.hit{box-shadow:0 0 0 2px var(--orange)}
+.emb tr.hit,.emb .answers .hit{background:#F3E6BE;box-shadow:0 0 0 5px #F3E6BE}.emb .answers .hit{order:-1}
+.mine{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin-bottom:20px}.mine li{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);padding:8px 10px;font-size:.92rem;line-height:1.5}.mine b{display:block;font:700 1.1rem var(--serif);color:var(--ink)}.mine .none{border-top-color:#8A2F1D;color:#8A2F1D}
+@media(max-width:1000px){.mine{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.mine{grid-template-columns:1fr 1fr}}
+#phases :is(td,th):nth-child(2),#phases :is(td,th):nth-child(3){display:none}

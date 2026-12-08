@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時光新聞局｜開場與分工</title>
+<script>document.documentElement.className = /[?&]ref\b/.test(location.search) ? (self === top ? 'ref' : 'ref emb') : 'home';</script>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="assets/shibao.webp">
+<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="home.css?v=4">
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到內容</a>
+<header class="bar">
+  <a class="brand" href="index.html">時光新聞局</a>
+  <nav id="nav" aria-label="章節">
+    <a href="#frame">框架</a><a href="#why">A 為什麼</a><a href="#voice">B 團隊意見</a><a href="#world">C 遊戲世界</a><a href="#gameplay">D 案件流程</a><a href="#cases">E 七個案件</a><a href="#decisions">待決策</a><a href="#work">分工</a><a href="#notice">提醒</a><a href="#find">查找</a>
+  </nav>
+  <a class="meetlink" href="game.html">確認遊戲細節</a>
+  <button type="button" id="print">列印／存成 PDF</button>
+  <i id="progress" aria-hidden="true"></i>
+</header>
+
+<main id="main">
+<section class="front">
+  <div class="front-line"><span>設計共識與能力盤點</span><span id="updated"></span></div>
+  <h1>玩法已有雛形，<br>九件事等團隊決定</h1>
+  <div class="front-grid">
+    <p class="lead">玩家是新進實習記者，回到一則真實新聞見報的前一天，在截稿前查核草稿，再替明天的頭版下標。設計依據和組員意見放在確認頁右側，邊看邊討論。</p>
+    <dl class="facts" id="facts"></dl>
+    <img class="mascot" src="assets/shibao.webp" alt="" width="150">
+  </div>
+  <div class="legend"><span>狀態標籤，點一下看說明</span><div id="legend"></div></div>
+</section>
+
+<section id="frame" class="sec">
+  <header class="sec-h"><span class="no">★</span><div><p>今天先看這裡</p><h2>看完框架，再一起確認細節</h2></div></header>
+  <ol class="agenda"><li><a href="#frame-map"><b>1</b>看遊戲框架</a></li><li><a href="game.html"><b>2</b>確認細節、投票</a></li><li><a href="game.html"><b>3</b>匯出 PDF 和 MD</a></li><li><a href="#work"><b>4</b>談分工和提醒</a></li></ol>
+  <div id="urgent"></div>
+  <div id="frame-map"></div>
+  <p class="cta"><a class="bigbtn" href="game.html">進入確認遊戲細節</a><span id="deckcount"></span><a class="refall" href="index.html?ref">看完整參考資料 A～E</a></p>
+</section>
+
+<section id="why" class="sec">
+  <header class="sec-h"><span class="no">A</span><div><p>為什麼這樣設計</p><h2>先找到證據，才能寫成事實</h2></div></header>
+  <div class="cols3">
+    <article id="why-core"><h3>設計核心</h3><blockquote>一句話裡有一半是真的，不代表整句都是真的。</blockquote><p>這是原始 Demo 的主題句。查核草稿與選標題，都在檢驗玩家會不會把片段寫成全貌。</p></article>
+    <article><h3>想解決的問題</h3><ul><li>年輕人為什麼會想看舊報導？組員的切入角度仍分散。</li><li>怎麼避免時報更顯老舊？6/8 提到從年輕人熟悉的話題或時事切入。</li><li>沒看過報導的人，也能玩得懂嗎？</li></ul></article>
+    <article><h3>目標玩家</h3><p>問卷只寫「年輕人」。v4 文件引用任務書，寫 18–25 歲，但任務書原文尚未取得。</p><p class="note">資料不足，待確認。目前沒有玩家調查。</p></article>
+  </div>
+  <h3 class="rule">過半的團隊意見如何影響設計</h3>
+  <div id="consensus" class="cons"></div>
+  <h3 class="rule">原始 Demo 已寫明的原則</h3>
+  <ul class="cols2 plain" id="why-rule"><li>一個案件＝一則真實歷史新聞。</li><li>正式版改用時報三報：中時、旺報、工商時報。</li><li>敏感議題只出有明確事實依據、可客觀驗證的事件。</li><li>有爭議的觀點不設為唯一正確答案。</li></ul>
+</section>
+
+<section id="voice" class="sec">
+  <header class="sec-h"><span class="no">B</span><div><p>團隊意見</p><h2>低門檻與一句話解析過半，核心玩法還沒有</h2></div></header>
+  <p class="intro">8 位組員填答，<strong>不是玩家調查</strong>。Q1～Q8 都是開放題，以下分類由人工完成。每格代表 1 位明確寫出該想法的人；一人可計入多類，所以總和可以超過 8。</p>
+  <div class="tools"><button type="button" id="qAll" aria-pressed="false">全部展開</button></div>
+  <div id="questions"></div>
+</section>
+
+<section id="world" class="sec">
+  <header class="sec-h"><span class="no">C</span><div><p>遊戲世界架構</p><h2>五個空間是一位組員的提案，第一版規模待決定</h2></div></header>
+  <div class="worldwrap"><figure><img src="assets/game/g1_map.webp" alt="v2 的職涯地圖畫面" loading="eager"><figcaption>目前的 v2 沒有大廳，玩家從首頁進入職涯地圖。</figcaption></figure><div id="rooms" class="rooms"></div></div>
+  <h3 class="rule">其他功能</h3>
+  <div id="features" class="feat"></div>
+  <p class="note">「已核實」表示確實是原始 Demo 的設計，不代表正式版已定案。排行榜獎勵需企業確認。</p>
+</section>
+
+<section id="gameplay" class="sec">
+  <header class="sec-h"><span class="no">D</span><div><p>單一案件流程</p><h2>七步查完一則新聞</h2></div></header>
+  <p class="intro"><strong>目標體驗時間：2～3 分鐘（尚未實測）。</strong>畫面取自 v2 的後續修改版，還沒套用下方五處更正。</p>
+  <ol id="steps" class="steps"></ol>
+  <h3 class="rule">步驟順序還有不同想法</h3>
+  <p>目前先快問快答、後蒐證，還沒有反映組員1、組員3、組員6「先取得線索，再作答」的意見（3/8）。</p>
+  <div id="orders" class="orders"></div>
+  <h3 class="rule">依邏輯更正的五處設計</h3>
+  <p>由 AI 依使用者授權更正。這不是團隊決議，也還沒改進遊戲程式。</p>
+  <div id="fixes"></div>
+</section>
+
+<section id="cases" class="sec">
+  <header class="sec-h"><span class="no">E</span><div><p>七個案件規劃</p><h2>兩個案件有內容，五個只有封面</h2></div></header>
+  <div id="caselist" class="cases"></div>
+  <div class="cols2"><div><h3>AI 建議，不是正式規劃</h3><p>案件 3～7 至少涵蓋三個熱門題材，並考慮加入科技與生活用品的變化。</p></div><div><h3>待團隊或企業確認</h3><p>題材是否沿用 v2 封面、第 2 關以後的難度，以及時報資料是否涵蓋這些年份。案件 3 是政治題材，需符合敏感議題原則。</p></div></div>
+</section>
+
+<section id="decisions" class="sec">
+  <header class="sec-h"><span class="no">!</span><div><p>待決策專區</p><h2>九件事都還沒有正式決議</h2></div></header>
+  <p class="intro">優缺點與影響是 AI 分析，工作量是粗略估計。<strong>AI 建議不代表團隊決議。</strong><span class="noemb">要確認或投票，請<a href="game.html">前往確認遊戲細節</a>。</span></p>
+  <div id="declist"></div>
+</section>
+
+<section id="work" class="sec">
+  <header class="sec-h"><span class="no">1</span><div><p>今天先談大方向</p><h2>先定主責和對接，細節之後再排</h2></div></header>
+  <p class="intro">這是<strong>模擬分工，還沒有經過大家同意</strong>。點名字可以切換：主責 → 協助 → 取消。文字也能直接改。</p>
+  <ul id="mine" class="mine" aria-label="每個人的主責"></ul>
+  <div id="jobs"></div>
+  <h3 class="rule">什麼時候做什麼</h3>
+  <div id="phases"></div>
+  <p class="note">「適合做的事」是草案。</p>
+</section>
+
+<section id="notice" class="sec">
+  <header class="sec-h"><span class="no">2</span><div><p>散會前</p><h2>提醒和其他事項</h2></div></header>
+  <div id="notes"></div>
+  <p class="tools3"><button type="button" id="copyAll">複製分工和提醒</button><button type="button" id="dlWork">下載分工 MD</button><button type="button" id="prevWork" hidden>切換另一版分工</button><button type="button" id="resetWork">回到分工草案</button><span id="workmsg" role="status"></span></p>
+</section>
+
+<section id="find" class="sec">
+  <header class="sec-h"><span class="no">?</span><div><p>查找與來源追溯</p><h2>每個設計從哪裡來</h2></div></header>
+  <div class="finder"><label for="q">關鍵字</label><input id="q" type="search" placeholder="例如：證據、組員1、排行榜" autocomplete="off"><div id="filters" role="group" aria-label="依狀態篩選"></div></div>
+  <p id="count" role="status"></p>
+  <div id="results" class="results"></div>
+  <h3 class="rule">資料來源</h3>
+  <div id="sources"></div>
+</section>
+</main>
+<footer><span>時光新聞局｜設計共識與能力盤點</span><a href="#top">返回頁首</a></footer>
+<a id="up" href="#top" aria-label="返回頁首">↑</a>
+<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog"><button aria-label="關閉">關閉</button></form><div id="dlgB"></div></dialog>
+<noscript><p style="padding:2rem">這個網站需要開啟 JavaScript。</p></noscript>
+<script src="data.js?v=4"></script>
+<script src="plan.js?v=4"></script>
+<script src="map.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="home.js?v=4"></script>
+</body>
+</html>
