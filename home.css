@@ -27,4 +27,5 @@ html.emb{scroll-padding-top:88px}.emb .hit{background:#F8F0DA;box-shadow:0 0 0 6
 .emb tr.hit,.emb .answers .hit{background:#F3E6BE;box-shadow:0 0 0 5px #F3E6BE}.emb .answers .hit{order:-1}
 .mine{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin-bottom:20px}.mine li{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);padding:8px 10px;font-size:.92rem;line-height:1.5}.mine b{display:block;font:700 1.1rem var(--serif);color:var(--ink)}.mine .none{border-top-color:#8A2F1D;color:#8A2F1D}
 @media(max-width:1000px){.mine{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.mine{grid-template-columns:1fr 1fr}}
+.boxes{display:grid;gap:16px}.ghbox{border-color:var(--ink)}
 #phases :is(td,th):nth-child(2),#phases :is(td,th):nth-child(3){display:none}
