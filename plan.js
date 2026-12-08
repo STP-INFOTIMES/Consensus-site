@@ -119,20 +119,42 @@ window.PLAN = (() => {
       why: ['AI 擬題可以減少製作時間，人工核對避免題目和答案出錯。', '用玩家行為確認年輕人會不會為了案件去讀時報。'],
       todo: ['由誰核對題目', '出題正確率怎麼計算'],
       deck: [dk('第 10 頁', '選出事件 → AI 擬題 → 人工核對', 'same', '', 'pts0'), dk('第 9、14 頁', '試玩 100–200 人、完成率 ≥70%、正確率 ≥95%', 'same')] },
+    // 提案簡報要討論的修改：k 項目、p 頁碼、says 簡報目前寫、todo 建議改成（會議上可以改）、note 提醒
+    { id: 'pitch', title: '提案簡報修改', pts: ['企業題目、公司介紹、企業痛點、時報形象、投入成本。'],
+      deck: [
+        { k: '完整呈現企業題目', p: '封面', says: 'AI × RAG 新聞解謎遊戲', todo: '改回《AI × RAG 新聞歷史挑戰賽：打造互動式時事問答遊戲》。', note: '' },
+        { k: '一頁公司介紹', p: '新增一頁', says: '第 3 頁只介紹三報題材', todo: '補上公司業務，以及歷史新聞資料庫的價值：時報資訊擁有數十年豐富且具權威性的新聞歷史檔案，是記錄社會發展的重要資料庫。', note: '公司業務的內容待企業確認。' },
+        { k: '企業痛點', p: '簡報開頭', says: '沒有寫企業痛點，第 14 頁才提到讀者年輕化', todo: '用痛點當標題：媒體產業較少年輕人投入，缺少新血。', note: '要先講清楚「年輕人」是指讀者還是從業人員。簡報其他頁談的是年輕讀者。這句話目前沒有資料來源。' },
+        { k: '「時報很舊」的矛盾', p: '第 3～5 頁', says: '多次強調「舊報導」，沒有說明怎麼避免時報更顯老舊', todo: '說明怎麼避免時報更顯老舊：從年輕人熟悉的話題或時事切入。', note: '6/8 提到這個做法。' },
+        { k: '企業資源、學生時間也是成本', p: '第 13 頁', says: '只列現金支出', todo: '加一行：開發相關投入約 298 小時（估計 240～380 小時，非現金）；企業提供技術支援、新聞資料庫與使用授權，時數與金額待企業確認。', note: '298 小時只算系統開發和場景圖庫，不含開會、題目核對、試玩和推廣。' },
+      ].map(d => ({ b: '', s: 'diff', fixed: true, ...d })) },
   ] };
 })();
+// 投入成本的依據：[標題, [項目, 數量或狀態, 說明]]
+window.COST = [
+  ['開發相關時間投入（非現金，只含組內人力）', [
+    ['系統開發', '280 小時（範圍 224～360）', '35 人天 × 8 小時。流水線文件的估計值。'],
+    ['場景圖庫建置', '16～20 小時', '2～2.5 人天。依流水線文件。'],
+    ['合計', '約 298 小時（範圍 240～380）', '']]],
+  ['企業資源', [
+    ['工程師技術支援', '待企業提供時數', ''],
+    ['新聞資料庫與使用授權', '待企業確認', '目前沒有依據可以估算。'],
+  ]],
+];
 // 把草案轉成可編輯的資料；確認頁和主頁共用
 window.DRAFT = () => window.PLAN.secs.map(s => {
   const list = k => (s[k] || []).map((x, i) => Array.isArray(x) ? { id: x[0], t: x[1] } : { id: k + i, t: x }), copy = x => JSON.parse(JSON.stringify(x || []));
-  const g = ['concept', 'start'].includes(s.id) ? 'enter' : ['career', 'daily', 'reward', 'share'].includes(s.id) ? 'long' : s.id === 'make' ? 'make' : 'play';
+  const g = ['concept', 'start'].includes(s.id) ? 'enter' : ['career', 'daily', 'reward', 'share'].includes(s.id) ? 'long' : s.id === 'make' ? 'make' : s.id === 'pitch' ? 'pitch' : 'play';
   const o = { id: s.id, g, title: s.title, img: s.img || '', ok: false, pts: list('pts'), why: list('why'), todo: list('todo'), votes: copy(s.votes).map((v, i) => ({ id: 'v' + i, v: {}, ...v })), deck: copy(s.deck) };
   for (const d of o.deck) d.sig = window.DECK.sig(o, d);
   return o;
 });
+// 之前存的會議內容沒有「提案簡報修改」，補在最後；會議上刪掉的就不再補
+window.JOIN = s => { if (!s.pitch) { if (!s.secs.some(x => x.id === 'pitch')) s.secs.push(window.DRAFT().find(x => x.id === 'pitch')); s.pitch = true; } return s; };
 // 簡報比對：對應的內容改過，就要重新核對
 window.DECK = {
   sig: (s, d) => d.b ? s.pts.find(p => p.id === d.b)?.t || '' : s.pts.map(p => p.t).join('\n'),
-  st: (s, d) => d.own || window.DECK.sig(s, d) === d.sig ? d.s : 'check',
+  st: (s, d) => d.own || d.fixed || window.DECK.sig(s, d) === d.sig ? d.s : 'check',
   // 會議上選的處理方式；diff、none、check 是還沒選
   pick: { same: '一致', deck: '簡報需更改', demo: 'Demo 需更改', keep: '投票不做後續更改' },
   name: { same: '一致', deck: '簡報需更改', demo: 'Demo 需更改', keep: '不做後續更改', diff: '不一致', none: '簡報沒寫', check: '內容已改' },

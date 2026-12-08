@@ -4,7 +4,7 @@
   const KEY = 'shiguang-work', ALL = K.members, FORM = '連結請看群組', ORG = 'https://github.com/orgs/STP-INFOTIMES/people';
 
   /* 框架：讀取「確認遊戲細節」目前的內容 */
-  const secs = (() => { try { const s = JSON.parse(localStorage.getItem('shiguang-consensus')); if (s?.draft === window.PLAN.version && s.secs.every(x => x.deck)) return s.secs; } catch { } return window.DRAFT(); })();
+  const secs = (() => { try { const s = JSON.parse(localStorage.getItem('shiguang-consensus')); if (s?.draft === window.PLAN.version && s.secs.every(x => x.deck)) return window.JOIN(s).secs; } catch { } return window.DRAFT(); })();
   $('#frame-map').innerHTML = window.MAP.groups(secs).map(({ name, color, list }) => `<div class="fband" style="--c:${color}"><h3>${name}</h3><ol>${list.map(({ s, n }) => `<li><b>${n}</b><strong>${esc(s.title)}</strong>${s.ok ? '<small>已確認</small>' : ''}<p>${esc(s.pts[0]?.t)}</p></li>`).join('')}</ol></div>`).join('');
   const gaps = secs.flatMap(s => window.DECK.open(s)).length;
   const fix = ['deck', 'demo'].map(k => window.DECK.by(secs, k).length);
